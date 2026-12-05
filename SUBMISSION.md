@@ -3,9 +3,9 @@
 ## Submission Header
 
 - Problem Number & Title: Problem 5 — Autonomous Portfolio Management System
-- Candidate Name: Arceus1916 (Yubi Engineering Campus Challenge)
-- Institution & Roll Identifier: Campus Challenge Submission
-- GitHub Repository Link: Local workspace (`yubi-challenge-p5-portfolio-engine`)
+- Candidate Name: Amey Vinod Rasekar
+- Institution & Roll Identifier: 23BCE8587 VIT AP 
+- GitHub Repository Link : https://github.com/Arceus1916/yubi-challenge-p5-portfolio-engine.git
 - Target Commit Hash: Uncommitted (host lacks `git` CLI; pending commit at freeze)
 
 ## 1. Problem Definition
@@ -14,7 +14,7 @@ Managing **50 distinct client accounts across a 24-month simulated horizon** aut
 
 ## 2. Solution Approach with Use Case
 
-Evaluators configure or execute a 24-month run across 50 seeded clients and validated historical market prices. Each monthly cycle advances deterministically through a 10-node acyclic DAG: `ORCHESTRATOR` creates an isolated `MarketSnapshot`; `MARKET_INTELLIGENCE` computes trailing statistics strictly up to `market_date`; per-account agents (`CLIENT_PROFILE`, `PORTFOLIO_ANALYST`, `STRATEGY`, `OPTIMIZER`, `RISK_ASSESSMENT`, `COMPLIANCE`, `EXECUTION`, `PERFORMANCE_AUDIT`) propose, validate, settle, and reconcile trades inside isolated per-account transactions. Client policies (`PRESERVATION` to `AGGRESSIVE`, restricted tickers, volatility/liquidity bounds) govern optimization and deterministic rejection rules. We chose structured agent contracts paired with SciPy MVO and deterministic rule gates over free-form LLM execution to guarantee reproducibility, latency under 3 minutes, and zero compliance breaches.
+Evaluators run one unified command (`uv run python -m scripts.launch_app` or `docker compose up --build`) that initializes 50 clients, executes the 24-month simulation, and launches the FastAPI + React UI. Each monthly cycle advances deterministically through a 10-node acyclic DAG: `ORCHESTRATOR` creates an isolated `MarketSnapshot`; `MARKET_INTELLIGENCE` computes trailing statistics strictly up to `market_date`; per-account agents (`CLIENT_PROFILE`, `PORTFOLIO_ANALYST`, `STRATEGY`, `OPTIMIZER`, `RISK_ASSESSMENT`, `COMPLIANCE`, `EXECUTION`, `PERFORMANCE_AUDIT`) propose, validate, settle, and reconcile trades inside isolated per-account transactions. Client policies (`PRESERVATION` to `AGGRESSIVE`, restricted tickers, volatility/liquidity bounds) govern optimization and deterministic rejection rules. We paired structured agent contracts with SciPy MVO and deterministic gates over free-form LLM execution to guarantee reproducibility, `<3 min` runtime, and zero breaches.
 
 ## 3. User Interface Design
 

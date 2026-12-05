@@ -1,10 +1,13 @@
 """FastAPI application entrypoint."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from src.api.exception_handlers import register_exception_handlers
 from src.api.routes.agents import router as agents_router
@@ -68,6 +71,26 @@ def create_app() -> FastAPI:
     app.include_router(agents_router)
     app.include_router(decisions_compliance_router)
     app.include_router(analytics_reports_router)
+
+    dist_dir = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+    assets_dir = dist_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+    @app.middleware("http")
+    async def spa_fallback_middleware(request: Request, call_next):
+        response = await call_next(request)
+        if (
+            response.status_code == 404
+            and request.method == "GET"
+            and not request.url.path.startswith("/api/")
+            and request.url.path not in ("/health", "/docs", "/redoc", "/openapi.json")
+        ):
+            index_file = dist_dir / "index.html"
+            if index_file.is_file():
+                return FileResponse(str(index_file))
+        return response
+
     return app
 
 

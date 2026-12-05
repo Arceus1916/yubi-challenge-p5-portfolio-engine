@@ -1,4 +1,4 @@
-.PHONY: setup migrate seed run test lint clean
+.PHONY: setup migrate seed run run-local test lint clean
 
 setup:
 	uv sync --frozen
@@ -11,6 +11,9 @@ seed:
 
 run:
 	docker compose up --build
+
+run-local:
+	uv run python -m scripts.launch_app
 
 test:
 	uv run pytest tests/

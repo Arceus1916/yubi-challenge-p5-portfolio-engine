@@ -101,23 +101,18 @@ Copy `.env.example` to `.env` if customizing settings:
 
 ## 13. One-Command Execution
 
-Run the complete end-to-end 50-client × 24-month evaluation directly with one command (`uv` installed):
+Run the **entire full-stack evaluation and web UI in one single command** (`uv` + `Node.js` installed):
 
 ```powershell
-$env:AUTO_CREATE_SCHEMA="true"; $env:DATABASE_URL="sqlite:///local_eval.db"; uv run python -m scripts.run_simulation
+uv run python -m scripts.launch_app
 ```
 
-*(On Linux/macOS bash: `AUTO_CREATE_SCHEMA=true DATABASE_URL=sqlite:///local_eval.db uv run python -m scripts.run_simulation`, or via Docker Compose when Docker is installed: `docker compose up --build --abort-on-container-exit` / `make run`.)*
+This single command automatically:
+1. Initializes the schema (`local_eval.db` SQLite by default, or uses `DATABASE_URL` if set), seeds 50 clients, and ingests `data/sample/sample_market_24m.csv`.
+2. Executes the complete 50-client × 24-month autonomous simulation (`~100 s`, `< 180 s` budget), verifies zero breaches and 100% ledger reconciliation, and exports CSV/PDF reports under `reports_output/`.
+3. Builds the React frontend (`frontend/dist`) if not built yet, starts FastAPI + UI hosting on **`http://127.0.0.1:8000`**, and opens **`http://127.0.0.1:8000/dashboard`** automatically.
 
-To start the interactive Web UI + API locally:
-
-```powershell
-# Terminal 1 (Backend API on port 8000):
-$env:AUTO_CREATE_SCHEMA="true"; $env:DATABASE_URL="sqlite:///local_eval.db"; uv run python -m scripts.initialize_database; uv run uvicorn src.main:app --port 8000
-
-# Terminal 2 (Frontend UI on port 5173):
-cd frontend; npm install; npm run dev
-```
+*(Pass `--fresh` to force a new 24-month simulation run on startup, or `--no-browser` for headless mode. For CLI-only report execution without starting the web server: `AUTO_CREATE_SCHEMA=true DATABASE_URL=sqlite:///local_eval.db uv run python -m scripts.run_simulation`. In containerized PostgreSQL 16 environments: `docker compose up --build` starts Postgres, runs `db-init` + `simulation-runner`, and serves the full UI + API on port `8000`.)*
 
 ## 14. Sample Evaluation Workflow
 

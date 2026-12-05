@@ -312,10 +312,17 @@ def start_agent_execution(
     if depends_on_ids:
         seen_deps: set[UUID] = set()
         for dep_id in depends_on_ids:
+            if dep_id == exec_row.id:
+                raise AgentExecutionError("Agent task cannot depend on itself")
             if dep_id not in seen_deps:
                 seen_deps.add(dep_id)
-                record_task_dependency(
-                    db, execution_id=exec_row.id, depends_on_execution_id=dep_id
+                # Newly created exec_row has zero incoming edges, so upstream edges stay acyclic.
+                db.add(
+                    AgentTaskDependency(
+                        execution_id=exec_row.id,
+                        depends_on_execution_id=dep_id,
+                        created_at=now,
+                    )
                 )
         db.flush()
     return exec_row

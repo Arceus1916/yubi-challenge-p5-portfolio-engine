@@ -4,7 +4,7 @@ import threading
 from collections.abc import Generator
 from contextlib import contextmanager
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -19,7 +19,23 @@ def build_engine(database_url: str | None = None) -> Engine:
     if not url.startswith("sqlite"):
         kwargs["pool_size"] = settings.db_pool_size
         kwargs["max_overflow"] = settings.db_max_overflow
-    return create_engine(url, **kwargs)
+        return create_engine(url, **kwargs)
+
+    kwargs["connect_args"] = {"check_same_thread": False, "timeout": 15}
+    eng = create_engine(url, **kwargs)
+    is_file = ":memory:" not in url
+
+    @event.listens_for(eng, "connect")
+    def _configure_sqlite(dbapi_conn, _rec):
+        cursor = dbapi_conn.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA busy_timeout=5000")
+        if is_file:
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.close()
+
+    return eng
 
 
 _init_lock = threading.RLock()

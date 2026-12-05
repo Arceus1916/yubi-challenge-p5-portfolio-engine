@@ -32,6 +32,7 @@ REQUIRED_FILES = [
     "scripts/initialize_database.py",
     "scripts/generate_sample_data.py",
     "scripts/run_simulation.py",
+    "scripts/launch_app.py",
     "scripts/benchmark_evaluation.py",
     "scripts/validate_submission.py",
 ]

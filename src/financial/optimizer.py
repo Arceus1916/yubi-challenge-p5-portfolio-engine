@@ -333,14 +333,20 @@ def optimize_portfolio_mvo(
     def objective_jac(w: np.ndarray) -> np.ndarray:
         return 2.0 * (sigma @ w) - lam * mu
 
+    n_assets = len(asset_ids)
+    ones_pos = np.ones(n_assets, dtype=float)
+    ones_neg = -ones_pos
+
     scipy_constraints: list[dict] = [
         {
             "type": "ineq",
             "fun": lambda w, m=max_inv_float: m - float(np.sum(w)),
+            "jac": lambda _w, g=ones_neg: g,
         },
         {
             "type": "ineq",
             "fun": lambda w, lo=min_sum: float(np.sum(w)) - lo,
+            "jac": lambda _w, g=ones_pos: g,
         },
     ]
 
@@ -354,11 +360,15 @@ def optimize_portfolio_mvo(
         c_min = float(to_decimal(cr.min_weight))
         c_max = float(to_decimal(cr.max_weight))
         if idxs:
+            mask_pos = np.zeros(n_assets, dtype=float)
+            mask_pos[idxs] = 1.0
+            mask_neg = -mask_pos
             if c_min > 0.0:
                 scipy_constraints.append(
                     {
                         "type": "ineq",
                         "fun": lambda w, ii=idxs, lo=c_min: float(np.sum(w[ii])) - lo,
+                        "jac": lambda _w, g=mask_pos: g,
                     }
                 )
             if c_max < 1.0:
@@ -366,6 +376,7 @@ def optimize_portfolio_mvo(
                     {
                         "type": "ineq",
                         "fun": lambda w, ii=idxs, hi=c_max: hi - float(np.sum(w[ii])),
+                        "jac": lambda _w, g=mask_neg: g,
                     }
                 )
 
@@ -375,6 +386,7 @@ def optimize_portfolio_mvo(
             {
                 "type": "ineq",
                 "fun": lambda w, s=sigma, mv=max_var: mv - float(w @ s @ w),
+                "jac": lambda w, s=sigma: -2.0 * (s @ w),
             }
         )
 

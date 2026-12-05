@@ -17,10 +17,12 @@ htmlcov/
 frontend/node_modules/
 frontend/dist/
 
-# Logs & generated reports
+# Logs & generated reports & local walkthrough/dbs
 *.log
+*.db
 reports_output/
 data/generated/
+walkthrough/
 
 # OS / Editor
 .DS_Store
