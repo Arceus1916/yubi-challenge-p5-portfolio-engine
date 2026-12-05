@@ -101,18 +101,27 @@ Copy `.env.example` to `.env` if customizing settings:
 
 ## 13. One-Command Execution
 
-Run the **entire full-stack evaluation and web UI in one single command** (`uv` + `Node.js` installed):
+Run the **entire full-stack evaluation (database setup, 50-client × 24-month simulation, report generation, backend API, and Stitch React UI) in one single command**:
 
 ```powershell
 uv run python -m scripts.launch_app
 ```
 
-This single command automatically:
-1. Initializes the schema (`local_eval.db` SQLite by default, or uses `DATABASE_URL` if set), seeds 50 clients, and ingests `data/sample/sample_market_24m.csv`.
-2. Executes the complete 50-client × 24-month autonomous simulation (`~100 s`, `< 180 s` budget), verifies zero breaches and 100% ledger reconciliation, and exports CSV/PDF reports under `reports_output/`.
-3. Builds the React frontend (`frontend/dist`) if not built yet, starts FastAPI + UI hosting on **`http://127.0.0.1:8000`**, and opens **`http://127.0.0.1:8000/dashboard`** automatically.
+*(Or via Makefile: `make run-local`. When Docker + PostgreSQL 16 are available, `docker compose up --build` / `make run` starts Postgres, runs `db-init` + `simulation-runner`, and serves the full UI + API on port `8000`.)*
 
-*(Pass `--fresh` to force a new 24-month simulation run on startup, or `--no-browser` for headless mode. For CLI-only report execution without starting the web server: `AUTO_CREATE_SCHEMA=true DATABASE_URL=sqlite:///local_eval.db uv run python -m scripts.run_simulation`. In containerized PostgreSQL 16 environments: `docker compose up --build` starts Postgres, runs `db-init` + `simulation-runner`, and serves the full UI + API on port `8000`.)*
+What `uv run python -m scripts.launch_app` does automatically:
+1. Syncs the pinned Python 3.12 environment (`uv`) and initializes the schema (`local_eval.db` SQLite WAL by default, or `DATABASE_URL` if configured), seeds 50 clients, and ingests `data/sample/sample_market_24m.csv`.
+2. Executes the complete 50-client × 24-month autonomous simulation (`~100–139 s`, `< 180 s` budget), verifies zero breaches and 100% ledger reconciliation, and exports CSV/PDF reports under `reports_output/`.
+3. Installs/builds the React frontend (`frontend/dist`) if not built yet, starts FastAPI + SPA UI hosting on **`http://127.0.0.1:8000`**, and opens **`http://127.0.0.1:8000/dashboard`** automatically.
+
+Supported flags on `scripts.launch_app`:
+- `--fresh`: Force a fresh 50-client × 24-month simulation run on startup even if a completed run already exists.
+- `--skip-sim`: Launch UI + API immediately against an already-populated database.
+- `--rebuild-ui`: Rebuild `frontend/dist` before starting the server.
+- `--no-browser`: Run headlessly without launching the desktop browser.
+- `--port <PORT>`: Serve UI + API on a custom port (default `8000`).
+
+*(For CLI-only report output without launching the UI/API server: `AUTO_CREATE_SCHEMA=true DATABASE_URL=sqlite:///local_eval.db uv run python -m scripts.run_simulation`.)*
 
 ## 14. Sample Evaluation Workflow
 
@@ -121,6 +130,7 @@ This single command automatically:
 3. Initializes an isolated 24-month monthly simulation (`2024-04-01` to `2026-03-31`, `seed=42`, benchmark `SPY`).
 4. Executes all 24 cycles across all 50 accounts (`1,200` account-cycles), verifying `0` breaches & `100%` cash reconciliation.
 5. Exports structured CSV (`reports_output/latest_evaluation.csv`) and PDF (`reports_output/latest_evaluation.pdf`).
+6. Serves the live Stitch Command Center UI at `http://127.0.0.1:8000/dashboard` and REST OpenAPI docs at `http://127.0.0.1:8000/docs`.
 
 ## 15. Sample Client and Simulation Data
 
@@ -154,26 +164,17 @@ Writes complete JSON metrics (`10 -> 25 -> 50` scaling, API `p50`/`p95`, return/
 
 ## 18. Expected Sample Output
 
-Running `uv run python -m scripts.run_simulation` prints JSON finishing cleanly in ~`100 s` (`< 180 s`):
+Running `uv run python -m scripts.launch_app` completes the simulation cleanly under 3 minutes and starts the combined UI + API server:
 
-```json
-{
-  "status": "COMPLETED",
-  "accounts": 50,
-  "cycles_completed": 24,
-  "total_cycles": 24,
-  "orders_executed": 4426,
-  "compliance_summary": {
-    "total_proposals": 1200,
-    "prevented_rejections": 53,
-    "compliance_checks_rejected": 30,
-    "executed_orders": 4426,
-    "confirmed_breaches": 0
-  },
-  "all_accounts_reconciled": true,
-  "total_elapsed_seconds": 99.052
-}
+```text
+[launch_app] Running 50-client x 24-month autonomous simulation...
+[launch_app] Simulation COMPLETED in 138.945s | Orders: 4425 | Confirmed Breaches: 0 | Reconciled: True
+[launch_app] Command Center UI + API ready at: http://127.0.0.1:8000/dashboard
+[launch_app] OpenAPI Docs available at: http://127.0.0.1:8000/docs
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+*(CLI-only mode `scripts.run_simulation` outputs full JSON summarizing `status: "COMPLETED"`, `accounts: 50`, `cycles_completed: 24`, `confirmed_breaches: 0`, and `all_accounts_reconciled: true`.)*
 
 ## 19. Limitations and Assumptions
 
@@ -183,8 +184,8 @@ Running `uv run python -m scripts.run_simulation` prints JSON finishing cleanly 
 
 ## 20. Troubleshooting
 
-- **`psycopg.errors.ConnectionTimeout` on port 5432:** Set `$env:DATABASE_URL="sqlite:///local_eval.db"` and `$env:AUTO_CREATE_SCHEMA="true"` when running locally without PostgreSQL running.
-- **Frontend shows empty simulation selector:** Ensure `scripts.initialize_database` (or `scripts.run_simulation`) has populated the database pointed to by `DATABASE_URL` before launching `uvicorn`.
+- **`psycopg.errors.ConnectionTimeout` on port 5432:** Set `$env:DATABASE_URL="sqlite:///local_eval.db"` and `$env:AUTO_CREATE_SCHEMA="true"` when running without PostgreSQL (`scripts.launch_app` defaults to `sqlite:///local_eval.db` automatically when `DATABASE_URL` is unset).
+- **Frontend shows empty simulation selector or stale UI bundle:** Run `uv run python -m scripts.launch_app --fresh --rebuild-ui` to re-run the 24-month simulation and rebuild `frontend/dist`.
 
 ## 21. License
 
