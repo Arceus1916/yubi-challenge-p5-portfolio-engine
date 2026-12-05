@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16.6-alpine3.20
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yubi_portfolio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yubi_portfolio_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-yubi_portfolio_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-yubi_portfolio} -d ${POSTGRES_DB:-yubi_portfolio_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-yubi_portfolio}:${POSTGRES_PASSWORD:-yubi_portfolio_dev_password}@postgres:5432/${POSTGRES_DB:-yubi_portfolio_db}
+    restart: "no"
+    command: >
+      sh -c "alembic upgrade head &&
+             python scripts/initialize_database.py"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-yubi_portfolio}:${POSTGRES_PASSWORD:-yubi_portfolio_dev_password}@postgres:5432/${POSTGRES_DB:-yubi_portfolio_db}
+      SIMULATION_DEFAULT_SEED: ${SIMULATION_DEFAULT_SEED:-42}
+    ports:
+      - "8000:8000"
+    command: ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  simulation-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-yubi_portfolio}:${POSTGRES_PASSWORD:-yubi_portfolio_dev_password}@postgres:5432/${POSTGRES_DB:-yubi_portfolio_db}
+      SIMULATION_DEFAULT_SEED: ${SIMULATION_DEFAULT_SEED:-42}
+    restart: "no"
+    command: ["python", "scripts/run_simulation.py"]
+
+volumes:
+  pgdata:

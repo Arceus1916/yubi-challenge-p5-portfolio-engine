@@ -1,0 +1,42 @@
+[project]
+name = "autonomous-portfolio-engine"
+version = "0.1.0"
+description = "Autonomous Multi-Agent Portfolio Management System (Yubi Challenge Problem 5)"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "alembic==1.20.1",
+    "fastapi==0.165.1",
+    "fpdf2==2.9.0",
+    "numpy==2.5.5",
+    "pandas==2.3.3",
+    "psycopg[binary]==3.3.9",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "python-multipart==0.0.34",
+    "scipy==1.18.1",
+    "sqlalchemy==2.1.10",
+    "uvicorn[standard]==0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "pytest==8.4.2",
+    "pytest-cov==6.3.0",
+    "ruff==0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+ignore = ["B008"]
