@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "walkthrough/04_LIVE_DEMO_SCRIPT.md",
+                "file": "walkthrough/01_SYSTEM_OVERVIEW.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "04_LIVE_DEMO_SCRIPT"
+              "title": "01_SYSTEM_OVERVIEW"
             }
           }
         ]
@@ -99,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "walkthrough/04_LIVE_DEMO_SCRIPT.md",
+                "file": "walkthrough/01_SYSTEM_OVERVIEW.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -118,7 +118,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "walkthrough/04_LIVE_DEMO_SCRIPT.md",
+                "file": "walkthrough/01_SYSTEM_OVERVIEW.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -161,7 +161,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "walkthrough/04_LIVE_DEMO_SCRIPT.md",
+                "file": "walkthrough/01_SYSTEM_OVERVIEW.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -190,9 +190,10 @@
   },
   "active": "79a131e2a90805ac",
   "lastOpenFiles": [
-    "walkthrough/03_FRONTEND_AND_API_GUIDE.md",
     "walkthrough/02_ARCHITECTURE_AND_INVARIANTS.md",
     "walkthrough/01_SYSTEM_OVERVIEW.md",
+    "walkthrough/03_FRONTEND_AND_API_GUIDE.md",
+    "walkthrough/04_LIVE_DEMO_SCRIPT.md",
     "SUBMISSION.md"
   ]
 }

@@ -24,6 +24,8 @@ reports_output/
 data/generated/
 walkthrough/
 
-# OS / Editor
+# OS / Editor / Obsidian
 .DS_Store
 Thumbs.db
+.obsidian/
+.trash/
